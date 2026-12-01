@@ -10,7 +10,7 @@
     "lint": "biome lint && biome format",
     "lintfix": "biome lint --write && biome format --write"
   },
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.25.1",
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@bufbuild/buf": "1.75.0",
