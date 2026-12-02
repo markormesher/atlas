@@ -220,8 +220,8 @@ importers:
         specifier: 2.17.0
         version: 2.17.0(@bufbuild/protobuf@2.17.0)
       '@markormesher/biome-config':
-        specifier: github:markormesher/biome-config#semver:v0.3.15
-        version: https://codeload.github.com/markormesher/biome-config/tar.gz/6c4d8aca07da86f5c468ef8c51014fe319e93c98
+        specifier: github:markormesher/biome-config#semver:v0.3.16
+        version: https://codeload.github.com/markormesher/biome-config/tar.gz/72c25c483b5834836fe20e765901376047625737
       '@tsconfig/strictest':
         specifier: 2.0.9
         version: 2.0.9
@@ -392,8 +392,8 @@ packages:
     peerDependencies:
       '@bufbuild/protobuf': ^2.7.0
 
-  '@markormesher/biome-config@https://codeload.github.com/markormesher/biome-config/tar.gz/6c4d8aca07da86f5c468ef8c51014fe319e93c98':
-    resolution: {gitHosted: true, integrity: sha512-W18b2MocxomjBcc1gCwPTsMtd2ONglxFSbazOa0ry59c/NW8CXdcJQcY+mr8DZpwTv5LqCqKyMa5jLvY0Us09g==, tarball: https://codeload.github.com/markormesher/biome-config/tar.gz/6c4d8aca07da86f5c468ef8c51014fe319e93c98}
+  '@markormesher/biome-config@https://codeload.github.com/markormesher/biome-config/tar.gz/72c25c483b5834836fe20e765901376047625737':
+    resolution: {gitHosted: true, integrity: sha512-5NbAEN0Afljk3UzW6UnHOCE9DlLVuH5HDNhe6TAtPc+VxmnMvuEfTs1RGdjr80Nsp8mAZq1RV6AUYmYxMUDbbw==, tarball: https://codeload.github.com/markormesher/biome-config/tar.gz/72c25c483b5834836fe20e765901376047625737}
     version: 0.0.0
 
   '@oxc-project/types@0.160.0':
@@ -993,7 +993,7 @@ snapshots:
     dependencies:
       '@bufbuild/protobuf': 2.17.0
 
-  '@markormesher/biome-config@https://codeload.github.com/markormesher/biome-config/tar.gz/6c4d8aca07da86f5c468ef8c51014fe319e93c98': {}
+  '@markormesher/biome-config@https://codeload.github.com/markormesher/biome-config/tar.gz/72c25c483b5834836fe20e765901376047625737': {}
 
   '@oxc-project/types@0.160.0': {}
 
