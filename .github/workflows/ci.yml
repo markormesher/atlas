@@ -9,7 +9,7 @@ jobs:
     container:
       image: docker.io/golang:1.27.4@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5
     steps:
-      - uses: markormesher/ci-resources/setup@cab6a24510515dfdc829ed2d2b1fa722a34bb00b # v0.10.0
+      - uses: markormesher/ci-resources/setup@81fe3835f8e9fd552e6c12fe7b8638cc3423edf1 # v0.10.1
       - env:
           CI_CACHE_TOKEN: ${{ secrets.CI_CACHE_TOKEN }}
         run: ./task -s cacheload-backend-go
@@ -23,7 +23,7 @@ jobs:
     container:
       image: docker.io/node:26.14.0@sha256:6d0ae40489ede3f88e546051a5cfb39e4f84390909f8966590da1956b37ad65c
     steps:
-      - uses: markormesher/ci-resources/setup@cab6a24510515dfdc829ed2d2b1fa722a34bb00b # v0.10.0
+      - uses: markormesher/ci-resources/setup@81fe3835f8e9fd552e6c12fe7b8638cc3423edf1 # v0.10.1
       - run: npm install -g --force yarn pnpm
       - env:
           CI_CACHE_TOKEN: ${{ secrets.CI_CACHE_TOKEN }}
@@ -38,7 +38,7 @@ jobs:
     container:
       image: docker.io/bufbuild/buf:1.76.0@sha256:d81ef436d89faaffda2f5241ebccc9e4a5a9c3aed626a2dab1a54086b01487ed
     steps:
-      - uses: markormesher/ci-resources/setup@cab6a24510515dfdc829ed2d2b1fa722a34bb00b # v0.10.0
+      - uses: markormesher/ci-resources/setup@81fe3835f8e9fd552e6c12fe7b8638cc3423edf1 # v0.10.1
       - run: ./task -s lint-proto-buf
   ci-all:
     runs-on: ubuntu-latest
@@ -63,7 +63,7 @@ jobs:
     permissions:
       packages: write
     steps:
-      - uses: markormesher/ci-resources/setup@cab6a24510515dfdc829ed2d2b1fa722a34bb00b # v0.10.0
+      - uses: markormesher/ci-resources/setup@81fe3835f8e9fd552e6c12fe7b8638cc3423edf1 # v0.10.1
       - run: buildah login ghcr.io -u "${{ github.actor }}" -p "${{ github.token }}"
       - run: ./task -s imgrefs-root
       - run: ./task -s imgbuild-root
