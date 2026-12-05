@@ -21,7 +21,7 @@ jobs:
   check-frontend-js:
     runs-on: ubuntu-latest
     container:
-      image: docker.io/node:26.14.0@sha256:6d0ae40489ede3f88e546051a5cfb39e4f84390909f8966590da1956b37ad65c
+      image: docker.io/node:26.14.0@sha256:7cac8c49096be811e6fd4b965ace0998580f863837b09ad882cc236c461ac48a
     steps:
       - uses: markormesher/ci-resources/setup@81fe3835f8e9fd552e6c12fe7b8638cc3423edf1 # v0.10.1
       - run: npm install -g --force yarn pnpm
