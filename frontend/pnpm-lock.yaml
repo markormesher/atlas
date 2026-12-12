@@ -190,10 +190,10 @@ importers:
         version: 2.17.0
       '@connectrpc/connect':
         specifier: ^2.0.1
-        version: 2.3.2(@bufbuild/protobuf@2.17.0)
+        version: 2.4.0(@bufbuild/protobuf@2.17.0)
       '@connectrpc/connect-web':
         specifier: ^2.0.1
-        version: 2.3.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.2(@bufbuild/protobuf@2.17.0))
+        version: 2.4.0(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.4.0(@bufbuild/protobuf@2.17.0))
       '@picocss/pico':
         specifier: ^2.0.6
         version: 2.1.1
@@ -381,14 +381,14 @@ packages:
   '@bufbuild/protoplugin@2.17.0':
     resolution: {integrity: sha512-4ExU8AGygKkwIx3U8D5kyBOn9rcCM1qnj4wCP95RbP1CRe73QvVGHQ/lOp6IQiyvQMh9BGrYGht+ZDa8gwC2fg==}
 
-  '@connectrpc/connect-web@2.3.2':
-    resolution: {integrity: sha512-ogSvq6s6ZLa31jACW4gLSBCm4xdHNbMpXIYE2qkOnydLKbs4Wed4d/hgpXNX4pOQL++RZ+rauGKF/UjlSSyimQ==}
+  '@connectrpc/connect-web@2.4.0':
+    resolution: {integrity: sha512-RZv4wxlNTkcGwmDUTJMD5U8eCOCtIlyZwlrASqItSMyEwF76yU4+2coqzRfSyFdfXjXh2Stht026QC76v/7QlA==}
     peerDependencies:
       '@bufbuild/protobuf': ^2.7.0
-      '@connectrpc/connect': 2.3.2
+      '@connectrpc/connect': 2.4.0
 
-  '@connectrpc/connect@2.3.2':
-    resolution: {integrity: sha512-xW3AvCokl4BSnf8V5aiucC+W7Z/c1rtc3vIw5kZNVEWt74kt0yRFUtQOHOXvbBH/J7X99jZMyZxYOOvKzOFrHQ==}
+  '@connectrpc/connect@2.4.0':
+    resolution: {integrity: sha512-Ta/h9usgJ0HIY77QjbDQvclu/m7amLJKEKoNulrvF5e6ocxClQXpy6byeSOWwcodSFi6a4CSSz3Edup4FcOEQg==}
     peerDependencies:
       '@bufbuild/protobuf': ^2.7.0
 
@@ -984,12 +984,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@connectrpc/connect-web@2.3.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.2(@bufbuild/protobuf@2.17.0))':
+  '@connectrpc/connect-web@2.4.0(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.4.0(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
-      '@connectrpc/connect': 2.3.2(@bufbuild/protobuf@2.17.0)
+      '@connectrpc/connect': 2.4.0(@bufbuild/protobuf@2.17.0)
 
-  '@connectrpc/connect@2.3.2(@bufbuild/protobuf@2.17.0)':
+  '@connectrpc/connect@2.4.0(@bufbuild/protobuf@2.17.0)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
 
