@@ -238,8 +238,8 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.4)
       ts-proto:
-        specifier: 2.25.2
-        version: 2.25.2
+        specifier: 2.25.5
+        version: 2.25.5
       typescript:
         specifier: 7.1.2
         version: 7.1.2
@@ -832,8 +832,8 @@ packages:
   ts-proto-descriptors@2.1.0:
     resolution: {integrity: sha512-S5EZYEQ6L9KLFfjSRpZWDIXDV/W7tAj8uW7pLsihIxyr62EAVSiKuVPwE8iWnr849Bqa53enex1jhDUcpgquzA==}
 
-  ts-proto@2.25.2:
-    resolution: {integrity: sha512-SZ6x4lVQA7zM1ziMllY+/q9exChHAP46rQqkt2jewEdUsHYs2kQGJ3d0Hq4uLoM/qzhRb1rQWOnca6ELxljdJA==}
+  ts-proto@2.25.5:
+    resolution: {integrity: sha512-fy33aG/fZuZBMle8QpUSdspSd4yKYVhw0YjlNV7m/KY7YJ9NbWr30/tmvlKbhifznc/rpkErxIAxQc1zp+TJgA==}
     hasBin: true
 
   typescript@5.4.5:
@@ -1284,7 +1284,7 @@ snapshots:
     dependencies:
       '@bufbuild/protobuf': 2.17.0
 
-  ts-proto@2.25.2:
+  ts-proto@2.25.5:
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       case-anything: 2.1.13
