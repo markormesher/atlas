@@ -23,7 +23,7 @@
     "@types/react-dom": "19.3.0",
     "ts-proto": "2.25.6",
     "typescript": "7.1.2",
-    "vite": "8.4.5"
+    "vite": "8.4.6"
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.2.3",
