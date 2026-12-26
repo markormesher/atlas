@@ -7,11 +7,11 @@ import { toastBus } from "./toaster.js";
 
 type OrderedPlace = Place & { order: number };
 
+const apiTransport = createConnectTransport({ baseUrl: "/" });
+const apiClient = createClient(AtlasService, apiTransport);
+
 function Editor(): ReactElement {
 	const zeroId = "00000000-0000-0000-0000-000000000000";
-
-	const apiTransport = createConnectTransport({ baseUrl: "/" });
-	const apiClient = createClient(AtlasService, apiTransport);
 
 	const [_reloadTrigger, setReloadTrigger] = React.useState(0);
 	const [loggedIn, setLoggedIn] = React.useState<boolean | null>(null);
@@ -25,7 +25,7 @@ function Editor(): ReactElement {
 				console.log(err);
 				window.location.assign("/login");
 			});
-	}, [apiClient.authCheck]);
+	}, []);
 
 	React.useEffect(() => {
 		apiClient
@@ -54,7 +54,7 @@ function Editor(): ReactElement {
 				toastBus.emit({ sentiment: "error", text: "Failed to load places" });
 				console.log(err);
 			});
-	}, [apiClient.getPlaces]);
+	}, []);
 
 	function setStringValue(id: string, key: "name" | "country", evt: React.ChangeEvent<HTMLInputElement>): void {
 		const value = evt.target.value;
