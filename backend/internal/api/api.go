@@ -3,7 +3,7 @@ package api
 import (
 	"context"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"github.com/google/uuid"
 	atlasv1 "github.com/markormesher/atlas/internal/api_gen/atlas/v1"
 	"github.com/markormesher/atlas/internal/convert"
@@ -23,58 +23,46 @@ func NewApiServer(core *core.Core) *apiServer {
 	}
 }
 
-func (s *apiServer) GetPlaces(ctx context.Context, req *connect.Request[atlasv1.GetPlacesRequest]) (*connect.Response[atlasv1.GetPlacesResponse], error) {
+func (s *apiServer) GetPlaces(ctx context.Context, req *atlasv1.GetPlacesRequest) (*atlasv1.GetPlacesResponse, error) {
 	places, err := s.core.GetPlaces(ctx)
 	output, err := convert.ConvertSlicePtr(places, err, convertPlaceFromCore)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, connect.NewError(connect.CodeInternal, err.Error()).WithCause(err)
 	}
 
-	return connect.NewResponse(&atlasv1.GetPlacesResponse{
+	return &atlasv1.GetPlacesResponse{
 		Places: output,
-	}), nil
+	}, nil
 }
 
-func (s *apiServer) UpdatePlace(ctx context.Context, req *connect.Request[atlasv1.UpdatePlaceRequest]) (*connect.Response[atlasv1.UpdatePlaceResponse], error) {
-	if !s.GetLoggedIn(req) {
-		return nil, connect.NewError(connect.CodeUnauthenticated, nil)
-	}
-
-	place, err := convertPlaceToCore(req.Msg.Place)
+func (s *apiServer) UpdatePlace(ctx context.Context, req *atlasv1.UpdatePlaceRequest) (*atlasv1.UpdatePlaceResponse, error) {
+	place, err := convertPlaceToCore(req.Place)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 
 	err = s.core.UpdatePlace(ctx, place)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, connect.NewError(connect.CodeInternal, err.Error()).WithCause(err)
 	}
 
-	return &connect.Response[atlasv1.UpdatePlaceResponse]{}, err
+	return &atlasv1.UpdatePlaceResponse{}, nil
 }
 
-func (s *apiServer) DeletePlace(ctx context.Context, req *connect.Request[atlasv1.DeletePlaceRequest]) (*connect.Response[atlasv1.DeletePlaceResponse], error) {
-	if !s.GetLoggedIn(req) {
-		return nil, connect.NewError(connect.CodeUnauthenticated, nil)
-	}
-
-	id, err := uuid.Parse(req.Msg.Id)
+func (s *apiServer) DeletePlace(ctx context.Context, req *atlasv1.DeletePlaceRequest) (*atlasv1.DeletePlaceResponse, error) {
+	id, err := uuid.Parse(req.Id)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
 
 	err = s.core.DeletePlace(ctx, id)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, connect.NewError(connect.CodeInternal, err.Error()).WithCause(err)
 	}
 
-	return &connect.Response[atlasv1.DeletePlaceResponse]{}, err
+	return &atlasv1.DeletePlaceResponse{}, nil
 }
 
-func (s *apiServer) AuthCheck(ctx context.Context, req *connect.Request[atlasv1.AuthCheckRequest]) (*connect.Response[atlasv1.AuthCheckResponse], error) {
-	if !s.GetLoggedIn(req) {
-		return nil, connect.NewError(connect.CodeUnauthenticated, nil)
-	}
-
-	return connect.NewResponse(&atlasv1.AuthCheckResponse{}), nil
+func (s *apiServer) AuthCheck(ctx context.Context, req *atlasv1.AuthCheckRequest) (*atlasv1.AuthCheckResponse, error) {
+	return &atlasv1.AuthCheckResponse{}, nil
 }

@@ -6,7 +6,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/gorilla/mux"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/markormesher/atlas/internal/api"
 	"github.com/markormesher/atlas/internal/api_gen/atlas/v1/atlasv1connect"
@@ -68,25 +69,24 @@ func main() {
 		Config: cfg,
 		DB:     db,
 	}
-	apiServer := api.NewApiServer(&core)
 
 	// server setup
-	mux := mux.NewRouter()
+	mux := http.NewServeMux()
+	apiServer := api.NewApiServer(&core)
 
-	// auth
-	mux.Use(apiServer.AuthMiddleware)
-	mux.Path("/login").Handler(apiServer.LoginHandler())
+	connectServer := connect.NewServer(apiServer.AuthInterceptor())
+	atlasv1connect.RegisterAtlasServiceHandler(connectServer, apiServer)
+	connecthttp.Mount(mux, connectServer)
 
-	// backend server
-	apiPath, apiHandler := atlasv1connect.NewAtlasServiceHandler(apiServer)
-	mux.PathPrefix(apiPath).Handler(apiHandler)
+	// auth & login
+	mux.Handle("/login", apiServer.LoginHandler())
 
 	// frontend server
 	appServer := spa.SinglePageApp{
 		ContentBase: cfg.FrontendDistPath,
 		IndexPage:   "index.html",
 	}
-	mux.PathPrefix("/").Handler(appServer.Handler())
+	mux.Handle("/", appServer.Handler())
 
 	err = http.ListenAndServe("0.0.0.0:8080", mux)
 	if err != nil {

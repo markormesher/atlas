@@ -1,65 +1,57 @@
 package api
 
 import (
+	"context"
+	"crypto/subtle"
 	"encoding/base64"
-	"fmt"
 	"net/http"
 	"strings"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"github.com/markormesher/atlas/internal/api_gen/atlas/v1/atlasv1connect"
 )
 
-func (s *apiServer) AuthMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(res http.ResponseWriter, req *http.Request) {
-		// always clear the auth header in case someone is being sneaky
-		req.Header.Del("x-logged-in")
-
-		loggedIn := false
-		func() {
-			authHeader := req.Header.Get("authorization")
-			if authHeader == "" {
-				return
-			}
-
-			if !strings.HasPrefix(authHeader, "Basic ") {
-				return
-			}
-
-			authRaw := strings.TrimPrefix(authHeader, "Basic ")
-			auth, err := base64.StdEncoding.DecodeString(authRaw)
-			if err != nil {
-				l.Warn("error parsing basic auth header", "error", err)
-				return
-			}
-
-			expectedAuth := fmt.Sprintf("admin:%s", s.core.Config.AdminPassword)
-			if string(auth) != expectedAuth {
-				return
-			}
-
-			loggedIn = true
-		}()
-
-		if loggedIn {
-			req.Header.Add("x-logged-in", "yes")
-		}
-
-		next.ServeHTTP(res, req)
-	})
+var publicProcedures = map[string]struct{}{
+	atlasv1connect.AtlasServiceGetPlacesProcedure: {},
 }
 
-func (s *apiServer) GetLoggedIn(req connect.AnyRequest) bool {
-	return req.Header().Get("x-logged-in") == "yes"
+func (s *apiServer) isAuthorized(authHeader string) bool {
+	if authHeader == "" || !strings.HasPrefix(authHeader, "Basic ") {
+		return false
+	}
+
+	payload, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(authHeader, "Basic "))
+	if err != nil {
+		l.Warn("error parsing basic auth header", "error", err)
+		return false
+	}
+
+	expected := "admin:" + s.core.Config.AdminPassword
+	return subtle.ConstantTimeCompare(payload, []byte(expected)) == 1
+}
+
+func (s *apiServer) AuthInterceptor() connect.ServerInterceptor {
+	return func(next connect.ServerFunc) connect.ServerFunc {
+		return func(ctx context.Context, spec connect.Spec, stream connect.ServerStream) error {
+			if _, public := publicProcedures[spec.Procedure]; !public {
+				callInfo, ok := connect.CallInfoForServerContext(ctx)
+				if !ok || !s.isAuthorized(callInfo.RequestHeader().Get("authorization")) {
+					return connect.NewError(connect.CodeUnauthenticated, "unauthenticated")
+				}
+			}
+			return next(ctx, spec, stream)
+		}
+	}
 }
 
 func (s *apiServer) LoginHandler() http.Handler {
 	return http.HandlerFunc(func(res http.ResponseWriter, req *http.Request) {
-		if req.Header.Get("x-logged-in") == "yes" {
-			res.Header().Add("location", "/edit")
-			res.WriteHeader(302)
+		if s.isAuthorized(req.Header.Get("authorization")) {
+			res.Header().Set("location", "/edit")
+			res.WriteHeader(http.StatusFound)
 		} else {
-			res.Header().Add("www-authenticate", `Basic realm="atlas"`)
-			res.WriteHeader(401)
+			res.Header().Set("www-authenticate", `Basic realm="atlas"`)
+			res.WriteHeader(http.StatusUnauthorized)
 		}
 	})
 }
