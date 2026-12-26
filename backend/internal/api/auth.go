@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"crypto/subtle"
 	"encoding/base64"
 	"net/http"
 	"strings"
@@ -27,7 +26,7 @@ func (s *apiServer) isAuthorized(authHeader string) bool {
 	}
 
 	expected := "admin:" + s.core.Config.AdminPassword
-	return subtle.ConstantTimeCompare(payload, []byte(expected)) == 1
+	return string(payload) == expected
 }
 
 func (s *apiServer) AuthInterceptor() connect.ServerInterceptor {
@@ -36,6 +35,9 @@ func (s *apiServer) AuthInterceptor() connect.ServerInterceptor {
 			if _, public := publicProcedures[spec.Procedure]; !public {
 				callInfo, ok := connect.CallInfoForServerContext(ctx)
 				if !ok || !s.isAuthorized(callInfo.RequestHeader().Get("authorization")) {
+					if ok {
+						callInfo.ResponseHeader().Set("Www-Authenticate", `Basic realm="atlas"`)
+					}
 					return connect.NewError(connect.CodeUnauthenticated, "unauthenticated")
 				}
 			}
