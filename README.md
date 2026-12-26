@@ -1,7 +1,7 @@
 
 # Atlas
 
-A super-simple tracker of the places you've visited around the world, originally created when [Wolpy](http://wolpy.com/) stopped working. Places can be edited from `.../edit` on your install - the username is `admin` and the password configuration is described below.
+A super-simple tracker of the places you've visited around the world, originally created when [Wolpy](http://wolpy.com/) stopped working. Places can be edited from `.../edit` on your install - the password configuration is described below.
 
 ## Configuration via Environment Variables
 

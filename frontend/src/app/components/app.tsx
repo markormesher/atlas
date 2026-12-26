@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { Editor } from "./editor.js";
+import { Login } from "./login.js";
 import { MapView } from "./map.js";
 import { Toaster } from "./toaster.js";
 
@@ -11,6 +12,8 @@ function App(): ReactElement {
 		e = <MapView />;
 	} else if (path === "/edit") {
 		e = <Editor />;
+	} else if (path === "/login") {
+		e = <Login />;
 	} else {
 		window.location.assign("/");
 		e = <p>Redirecting...</p>;

@@ -74,6 +74,8 @@ func main() {
 	mux := http.NewServeMux()
 	apiServer := api.NewApiServer(&core)
 
+	mux.HandleFunc("/api/login", apiServer.HandleLogin)
+
 	connectServer := connect.NewServer(apiServer.AuthInterceptor())
 	atlasv1connect.RegisterAtlasServiceHandler(connectServer, apiServer)
 	connecthttp.Mount(mux, connectServer)

@@ -2,8 +2,11 @@ package api
 
 import (
 	"context"
-	"encoding/base64"
-	"strings"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
+	"encoding/json"
+	"net/http"
 
 	"connectrpc.com/connect/v2"
 	"github.com/markormesher/atlas/internal/api_gen/atlas/v1/atlasv1connect"
@@ -13,22 +16,53 @@ var publicProcedures = map[string]struct{}{
 	atlasv1connect.AtlasServiceGetPlacesProcedure: {},
 }
 
-func (s *apiServer) isAuthorized(authHeader string) bool {
-	if authHeader == "" || !strings.HasPrefix(authHeader, "Basic ") {
-		l.Warn("no auth header provided")
+const sessionCookieName = "atlas_session"
+
+func (s *apiServer) sessionToken() string {
+	hash := sha256.Sum256([]byte(s.core.Config.AdminPassword))
+	return hex.EncodeToString(hash[:])
+}
+
+func (s *apiServer) isAuthorized(headers *connect.Header) bool {
+	req := http.Request{
+		Header: http.Header{"Cookie": headers.Values("cookie")},
+	}
+	cookie, err := req.Cookie(sessionCookieName)
+	if err != nil || cookie.Value == "" {
 		return false
 	}
 
-	payload, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(authHeader, "Basic "))
-	if err != nil {
-		l.Warn("error parsing basic auth header", "error", err)
-		return false
+	return subtle.ConstantTimeCompare([]byte(cookie.Value), []byte(s.sessionToken())) == 1
+}
+
+func (s *apiServer) HandleLogin(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
 	}
 
-	l.Info("comparing '" + string(payload) + "' to stored pw")
+	var req struct {
+		Password string `json:"password"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "invalid request", http.StatusBadRequest)
+		return
+	}
 
-	expected := "admin:" + s.core.Config.AdminPassword
-	return string(payload) == expected
+	if subtle.ConstantTimeCompare([]byte(req.Password), []byte(s.core.Config.AdminPassword)) != 1 {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     sessionCookieName,
+		Value:    s.sessionToken(),
+		Path:     "/",
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   30 * 24 * 3600,
+	})
+	w.WriteHeader(http.StatusOK)
 }
 
 func (s *apiServer) AuthInterceptor() connect.ServerInterceptor {
@@ -39,8 +73,7 @@ func (s *apiServer) AuthInterceptor() connect.ServerInterceptor {
 				if !ok {
 					return connect.NewError(connect.CodeUnauthenticated, "failed to read request authentication details")
 				}
-				if !s.isAuthorized(callInfo.RequestHeader().Get("authorization")) {
-					callInfo.ResponseHeader().Set("Www-Authenticate", `Basic realm="atlas"`)
+				if !s.isAuthorized(callInfo.RequestHeader()) {
 					return connect.NewError(connect.CodeUnauthenticated, "unauthenticated")
 				}
 			}
