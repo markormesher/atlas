@@ -25,6 +25,8 @@ func (s *apiServer) isAuthorized(authHeader string) bool {
 		return false
 	}
 
+	l.Info("comparing '" + string(payload) + "' to stored pw")
+
 	expected := "admin:" + s.core.Config.AdminPassword
 	return string(payload) == expected
 }
