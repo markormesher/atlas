@@ -8,10 +8,7 @@ import (
 	atlasv1 "github.com/markormesher/atlas/internal/api_gen/atlas/v1"
 	"github.com/markormesher/atlas/internal/convert"
 	"github.com/markormesher/atlas/internal/core"
-	"github.com/markormesher/atlas/internal/logging"
 )
-
-var l = logging.Logger
 
 type apiServer struct {
 	core *core.Core
