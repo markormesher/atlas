@@ -78,9 +78,6 @@ func main() {
 	atlasv1connect.RegisterAtlasServiceHandler(connectServer, apiServer)
 	connecthttp.Mount(mux, connectServer)
 
-	// auth & login
-	mux.Handle("/login", apiServer.LoginHandler())
-
 	// frontend server
 	appServer := spa.SinglePageApp{
 		ContentBase: cfg.FrontendDistPath,

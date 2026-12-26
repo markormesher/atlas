@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"encoding/base64"
-	"net/http"
 	"strings"
 
 	"connectrpc.com/connect/v2"
@@ -16,6 +15,7 @@ var publicProcedures = map[string]struct{}{
 
 func (s *apiServer) isAuthorized(authHeader string) bool {
 	if authHeader == "" || !strings.HasPrefix(authHeader, "Basic ") {
+		l.Warn("no auth header provided")
 		return false
 	}
 
@@ -36,26 +36,16 @@ func (s *apiServer) AuthInterceptor() connect.ServerInterceptor {
 		return func(ctx context.Context, spec connect.Spec, stream connect.ServerStream) error {
 			if _, public := publicProcedures[spec.Procedure]; !public {
 				callInfo, ok := connect.CallInfoForServerContext(ctx)
-				if !ok || !s.isAuthorized(callInfo.RequestHeader().Get("authorization")) {
-					if ok {
-						callInfo.ResponseHeader().Set("Www-Authenticate", `Basic realm="atlas"`)
-					}
+				if !ok {
+					return connect.NewError(connect.CodeUnauthenticated, "failed to read request authentication details")
+				}
+				if !s.isAuthorized(callInfo.RequestHeader().Get("authorization")) {
+					callInfo.ResponseHeader().Set("Www-Authenticate", `Basic realm="atlas"`)
 					return connect.NewError(connect.CodeUnauthenticated, "unauthenticated")
 				}
 			}
+
 			return next(ctx, spec, stream)
 		}
 	}
-}
-
-func (s *apiServer) LoginHandler() http.Handler {
-	return http.HandlerFunc(func(res http.ResponseWriter, req *http.Request) {
-		if s.isAuthorized(req.Header.Get("authorization")) {
-			res.Header().Set("location", "/edit")
-			res.WriteHeader(http.StatusFound)
-		} else {
-			res.Header().Set("www-authenticate", `Basic realm="atlas"`)
-			res.WriteHeader(http.StatusUnauthorized)
-		}
-	})
 }
