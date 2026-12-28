@@ -7,7 +7,7 @@ toolchain go1.27.5
 require (
 	connectrpc.com/connect/v2 v2.2.0
 	github.com/google/uuid v1.6.0
-	github.com/jackc/pgx/v5 v5.14.0
+	github.com/jackc/pgx/v5 v5.14.1
 	google.golang.org/protobuf v1.36.12
 )
 
